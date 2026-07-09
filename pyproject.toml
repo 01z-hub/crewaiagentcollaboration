@@ -1,0 +1,26 @@
+[project]
+name = "crewaiagentcollaboration"
+version = "0.1.0"
+description = "crewAIAgentCollaboration using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools]==1.9.3"
+]
+
+[project.scripts]
+crewaiagentcollaboration = "crewaiagentcollaboration.main:run"
+run_crew = "crewaiagentcollaboration.main:run"
+train = "crewaiagentcollaboration.main:train"
+replay = "crewaiagentcollaboration.main:replay"
+test = "crewaiagentcollaboration.main:test"
+run_with_trigger = "crewaiagentcollaboration.main:run_with_trigger"
+run_midterm_flow = "crewaiagentcollaboration.midterm_flow:main"
+run_backend = "crewaiagentcollaboration.backend:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"

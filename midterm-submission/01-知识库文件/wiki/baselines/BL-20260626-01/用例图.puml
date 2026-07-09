@@ -1,0 +1,81 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+actor 课程顾问 as CourseConsultant
+actor 教务老师 as AcademicTeacher
+actor 校长 as Principal
+actor 财务人员 as FinanceStaff
+actor 系统管理员 as SystemAdmin
+rectangle "教育培训机构教务收费管理系统" {
+  package "学员管理" {
+    usecase "潜在学员快速建档" as UC_STU_8832
+    usecase "跟进记录与提醒" as UC_STU_7168
+    usecase "转介绍关系管理" as UC_STU_8704
+  }
+  package "收费管理" {
+    usecase "大额退费审批" as UC_FIN_5800
+    usecase "报名收费协同" as UC_FIN_3653
+    usecase "优惠选择受控" as UC_FIN_7259
+    usecase "转班退费申请" as UC_FIN_9792
+    usecase "收费台账" as UC_FIN_7800
+    usecase "退费自动核算" as UC_FIN_2910
+    usecase "第三方支付对账" as UC_FIN_7719
+    usecase "电子发票管理" as UC_FIN_2193
+    usecase "欠费催缴" as UC_FIN_6562
+  }
+  package "教务联动" {
+    usecase "课程与班级维护" as UC_ACA_6340
+    usecase "排课冲突检测" as UC_ACA_1997
+    usecase "调课管理" as UC_ACA_6448
+    usecase "考勤签到" as UC_ACA_1507
+    usecase "请假与补课" as UC_ACA_8602
+    usecase "剩余课时预警" as UC_ACA_7725
+  }
+  package "财务报表" {
+    usecase "经营驾驶舱" as UC_RPT_2403
+    usecase "校区营收对比" as UC_RPT_6012
+    usecase "续费与流失分析" as UC_RPT_7185
+    usecase "退费率预警" as UC_RPT_640
+    usecase "营销效果分析" as UC_RPT_7268
+    usecase "教师薪酬明细" as UC_RPT_4656
+  }
+  package "系统管理" {
+    usecase "角色权限管理" as UC_SYS_7608
+    usecase "多校区数据隔离" as UC_SYS_1957
+    usecase "操作日志审计" as UC_SYS_7849
+    usecase "备份与恢复" as UC_SYS_1339
+    usecase "系统参数管理" as UC_SYS_6870
+    usecase "支付密钥安全" as UC_SYS_9705
+  }
+}
+AcademicTeacher --> UC_ACA_6340
+AcademicTeacher --> UC_ACA_1997
+AcademicTeacher --> UC_ACA_6448
+AcademicTeacher --> UC_ACA_1507
+AcademicTeacher --> UC_ACA_8602
+AcademicTeacher --> UC_ACA_7725
+Principal --> UC_RPT_2403
+Principal --> UC_RPT_6012
+Principal --> UC_RPT_7185
+Principal --> UC_RPT_640
+Principal --> UC_RPT_7268
+Principal --> UC_FIN_5800
+SystemAdmin --> UC_SYS_7608
+SystemAdmin --> UC_SYS_1957
+SystemAdmin --> UC_SYS_7849
+SystemAdmin --> UC_SYS_1339
+SystemAdmin --> UC_SYS_6870
+SystemAdmin --> UC_SYS_9705
+CourseConsultant --> UC_STU_8832
+CourseConsultant --> UC_STU_7168
+CourseConsultant --> UC_FIN_3653
+CourseConsultant --> UC_FIN_7259
+CourseConsultant --> UC_STU_8704
+CourseConsultant --> UC_FIN_9792
+FinanceStaff --> UC_FIN_7800
+FinanceStaff --> UC_FIN_2910
+FinanceStaff --> UC_FIN_7719
+FinanceStaff --> UC_FIN_2193
+FinanceStaff --> UC_FIN_6562
+FinanceStaff --> UC_RPT_4656
+@enduml

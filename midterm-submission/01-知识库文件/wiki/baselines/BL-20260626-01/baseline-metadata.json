@@ -1,0 +1,15 @@
+{
+  "project": "教育培训机构教务收费管理系统",
+  "project_id": "EDU-AMS-2026",
+  "baseline_id": "BL-20260626-01",
+  "created_at": "2026-06-26 18:17:19",
+  "status": "baselined",
+  "requirement_count": 30,
+  "artifacts": [
+    "SRS-正式版.md",
+    "需求分类清单.md",
+    "UML模型",
+    "需求验证报告.md",
+    "需求溯源矩阵-RTM.md"
+  ]
+}

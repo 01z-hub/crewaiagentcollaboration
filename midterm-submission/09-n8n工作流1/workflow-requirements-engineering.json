@@ -1,0 +1,728 @@
+{
+  "name": "教育培训机构教务收费管理系统 - 需求开发流程",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "requirements-engineering",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560001",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "notes": "需求开发流程启动节点。通过HTTP POST请求触发整个需求工程流程，接收项目标识和基本参数。"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/v1/requirements/stakeholder/run",
+        "authentication": "none",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "project_name",
+              "value": "教育培训机构教务收费管理系统"
+            },
+            {
+              "name": "stakeholders",
+              "value": "course_consultant,academic_teacher,principal,finance_staff,system_admin"
+            },
+            {
+              "name": "mode",
+              "value": "parallel"
+            },
+            {
+              "name": "project_id",
+              "value": "={{ $json.project_id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.REQ_API_TOKEN }}"
+            },
+            {
+              "name": "X-Project-Id",
+              "value": "={{ $json.project_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560002",
+      "name": "A1-涉众需求获取",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        500,
+        300
+      ],
+      "notes": "【A1-涉众需求获取】调用crewAI后端，并行执行5个涉众AI智能体：\n1. course_consultant - 课程顾问\n2. academic_teacher - 教务老师\n3. principal - 校长/院长\n4. finance_staff - 财务人员\n5. system_admin - 系统管理员\n\n每个智能体从各自视角生成需求文档，返回涉众需求汇总。"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.all_complete }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": false,
+              "outputKey": "complete"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560003",
+      "name": "Switch-涉众完整性检查",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [
+        750,
+        300
+      ],
+      "notes": "【条件判断-涉众需求完整性检查】检查A1返回结果中all_complete字段：\n- 输出0 (complete): 所有5个涉众需求均已完整获取，进入A2质量分析\n- 输出1 (fallback): 存在不完整的涉众需求，回退到A1重新执行"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/v1/requirements/quality-analysis",
+        "authentication": "none",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "project_name",
+              "value": "教育培训机构教务收费管理系统"
+            },
+            {
+              "name": "stakeholder_requirements",
+              "value": "={{ $json.body.stakeholder_results }}"
+            },
+            {
+              "name": "analysis_dimensions",
+              "value": "fuzziness,inconsistency,contradiction,conflict"
+            },
+            {
+              "name": "project_id",
+              "value": "={{ $json.body.project_id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.REQ_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560004",
+      "name": "A2-需求质量分析",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        1000,
+        300
+      ],
+      "notes": "【A2-需求质量分析】调用需求分析智能体，对涉众需求进行四维度质量检测：\n1. 模糊性检测 (fuzziness) - 识别需求中含糊不清的表述\n2. 不一致性检测 (inconsistency) - 发现不同涉众需求之间的矛盾\n3. 矛盾检测 (contradiction) - 识别同一涉众内部的需求冲突\n4. 冲突检测 (conflict) - 发现需求间的利益冲突\n\n返回质量分析报告，包含问题列表与严重程度评级。"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.issues_found }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": false,
+              "outputKey": "issues"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560005",
+      "name": "Switch-质量检查判断",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        300
+      ],
+      "notes": "【条件判断-需求质量门禁】检查A2质量分析结果：\n- 输出0 (issues): 发现需求质量问题，回退到A1重新获取/修正涉众需求\n- 输出1 (fallback): 质量检查通过，所有需求清晰一致，进入A3 UML建模阶段"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/v1/requirements/uml-modeling",
+        "authentication": "none",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "project_name",
+              "value": "教育培训机构教务收费管理系统"
+            },
+            {
+              "name": "requirements",
+              "value": "={{ $json.body.analyzed_requirements }}"
+            },
+            {
+              "name": "diagram_types",
+              "value": "use_case_diagram,activity_diagram"
+            },
+            {
+              "name": "output_format",
+              "value": "plantuml"
+            },
+            {
+              "name": "project_id",
+              "value": "={{ $json.body.project_id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.REQ_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560006",
+      "name": "A3-UML建模",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        1500,
+        300
+      ],
+      "notes": "【A3-UML建模】调用UML建模智能体，基于经过质量验证的需求生成PlantUML模型：\n1. 用例图 (Use Case Diagram) - 描述系统与涉众的交互关系\n2. 活动图 (Activity Diagram) - 描述核心业务流程（如收费流程、退费流程、审批流程等）\n\n输出PlantUML源码及渲染后的图表。"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/v1/requirements/srs-generation",
+        "authentication": "none",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "project_name",
+              "value": "教育培训机构教务收费管理系统"
+            },
+            {
+              "name": "uml_data",
+              "value": "={{ $json.body.uml_output }}"
+            },
+            {
+              "name": "requirements",
+              "value": "={{ $json.body.analyzed_requirements }}"
+            },
+            {
+              "name": "template",
+              "value": "ieee830"
+            },
+            {
+              "name": "project_id",
+              "value": "={{ $json.body.project_id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.REQ_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560007",
+      "name": "A4-SRS生成",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        1750,
+        300
+      ],
+      "notes": "【A4-SRS生成】调用SRS文档生成智能体，按照IEEE 830标准生成软件需求规格说明书：\n- 引言（目的、范围、定义、参考文献、概述）\n- 总体描述（产品视角、功能、用户特征、约束、假设和依赖）\n- 具体需求（功能需求、非功能需求、接口需求）\n- 附录（用例图、活动图）\n\n包含完整的文档结构化输出。"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/v1/requirements/validation",
+        "authentication": "none",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "project_name",
+              "value": "教育培训机构教务收费管理系统"
+            },
+            {
+              "name": "srs_draft",
+              "value": "={{ $json.body.srs_document }}"
+            },
+            {
+              "name": "validation_type",
+              "value": "cross_validation"
+            },
+            {
+              "name": "reference_base",
+              "value": "historical_requirements"
+            },
+            {
+              "name": "project_id",
+              "value": "={{ $json.body.project_id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.REQ_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560008",
+      "name": "A5-需求验证",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        2000,
+        300
+      ],
+      "notes": "【A5-需求验证】调用需求验证智能体，对SRS文档进行交叉验证：\n1. 与历史需求库进行比对，检查完整性和一致性\n2. 验证需求的可追溯性\n3. 检查需求的可行性\n4. 生成需求验证报告\n\n返回验证通过/不通过的结果及详细的验证意见。"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/v1/requirements/baseline",
+        "authentication": "none",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "project_name",
+              "value": "教育培训机构教务收费管理系统"
+            },
+            {
+              "name": "validated_srs",
+              "value": "={{ $json.body.validated_srs }}"
+            },
+            {
+              "name": "validation_report",
+              "value": "={{ $json.body.validation_report }}"
+            },
+            {
+              "name": "create_rtm",
+              "value": true
+            },
+            {
+              "name": "project_id",
+              "value": "={{ $json.body.project_id }}"
+            },
+            {
+              "name": "ccb_decision",
+              "value": "approved"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.REQ_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560009",
+      "name": "A6-基线创立",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        2250,
+        300
+      ],
+      "notes": "【A6-基线创立】在CCB人工审批通过之后调用后端基线接口：\n1. 将确认通过的SRS初稿定为正式SRS\n2. 创建BL-YYYYMMDD-NN格式基线版本号\n3. 创建wiki/baselines/{版本号}/目录\n4. 复制正式SRS、需求清单、UML模型等基线化文档\n5. 生成需求溯源矩阵RTM"
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {
+          "webhookSuffix": "ccb-approval"
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560010",
+      "name": "CCB-人工审批",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        2500,
+        300
+      ],
+      "webhookId": "ccb-approval-webhook-id-001",
+      "notes": "【人工审批节点-变更控制委员会(CCB)审批】\n流程在此挂起，等待人工CCB审批：\n1. 审批人收到通知（包含SRS摘要、基线信息、验证报告）\n2. 审批人登录CCB审批界面进行评审\n3. 审批通过后，通过Webhook回调 (POST /webhook/ccb-approval) 继续流程\n4. 若审批不通过，则回退到对应阶段进行修正"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/v1/notifications/send",
+        "authentication": "none",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "project_name",
+              "value": "教育培训机构教务收费管理系统"
+            },
+            {
+              "name": "status",
+              "value": "completed"
+            },
+            {
+              "name": "message",
+              "value": "需求开发流程已完成，需求基线已创立并通过CCB审批。SRS文档已就绪，RTM已生成。"
+            },
+            {
+              "name": "baseline_version",
+              "value": "={{ $json.body.baseline_version }}"
+            },
+            {
+              "name": "baseline_id",
+              "value": "={{ $json.body.baseline_id }}"
+            },
+            {
+              "name": "srs_document_url",
+              "value": "={{ $json.body.srs_document_url }}"
+            },
+            {
+              "name": "rtm_document_url",
+              "value": "={{ $json.body.rtm_document_url }}"
+            },
+            {
+              "name": "notification_channels",
+              "value": "email,system_message"
+            },
+            {
+              "name": "recipients",
+              "value": "project_manager,product_owner,tech_lead"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.REQ_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234560011",
+      "name": "通知-完成",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        2750,
+        300
+      ],
+      "notes": "【流程完成通知】CCB审批通过后，发送完成通知：\n1. 邮件通知项目经理、产品负责人、技术负责人\n2. 系统消息推送至项目管理平台\n3. 通知内容包含基线版本号、SRS文档链接、RTM文档链接\n4. 整个需求开发流程结束"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "A1-涉众需求获取",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A1-涉众需求获取": {
+      "main": [
+        [
+          {
+            "node": "Switch-涉众完整性检查",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch-涉众完整性检查": {
+      "main": [
+        [
+          {
+            "node": "A2-需求质量分析",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "A1-涉众需求获取",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A2-需求质量分析": {
+      "main": [
+        [
+          {
+            "node": "Switch-质量检查判断",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch-质量检查判断": {
+      "main": [
+        [
+          {
+            "node": "A1-涉众需求获取",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "A3-UML建模",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A3-UML建模": {
+      "main": [
+        [
+          {
+            "node": "A4-SRS生成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A4-SRS生成": {
+      "main": [
+        [
+          {
+            "node": "A5-需求验证",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A5-需求验证": {
+      "main": [
+        [
+          {
+            "node": "CCB-人工审批",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A6-基线创立": {
+      "main": [
+        [
+          {
+            "node": "通知-完成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CCB-人工审批": {
+      "main": [
+        [
+          {
+            "node": "A6-基线创立",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "通知-完成": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "createdAt": "2026-06-26T00:00:00.000Z",
+  "updatedAt": "2026-06-26T00:00:00.000Z",
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Shanghai",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "versionId": "v1.0.0-requirements-engineering",
+  "staticData": null,
+  "pinData": {},
+  "tags": [
+    {
+      "name": "需求工程"
+    },
+    {
+      "name": "教务收费管理系统"
+    },
+    {
+      "name": "crewAI"
+    },
+    {
+      "name": "自动审批流"
+    }
+  ]
+}

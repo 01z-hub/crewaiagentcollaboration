@@ -1,0 +1,482 @@
+{
+  "meta": {
+    "project": "教育培训机构教务收费管理系统",
+    "architecture": "Karpathy Four-Layer Knowledge Base",
+    "generatedAt": "2026-06-28T06:34:35.164Z",
+    "executionTimeMs": 58
+  },
+  "directoryCheck": {
+    "required": [
+      "raw/notes",
+      "wiki/summaries",
+      "wiki/baselines",
+      "archive"
+    ],
+    "missing": [],
+    "allPresent": true
+  },
+  "artifactCheck": {
+    "required": [
+      "raw/notes/课程顾问-20260624-0930-需求记录.md",
+      "raw/notes/教务老师-20260624-1030-需求记录.md",
+      "raw/notes/校长-20260624-1130-需求记录.md",
+      "raw/notes/财务人员-20260624-1330-需求记录.md",
+      "raw/notes/系统管理员-20260624-1430-需求记录.md",
+      "wiki/summaries/需求分类清单.md",
+      "wiki/summaries/需求问题清单.md",
+      "wiki/summaries/回退记录.md",
+      "wiki/summaries/用例图.puml",
+      "wiki/summaries/需求验证报告.md",
+      "wiki/baselines/BL-20260626-01/SRS-正式版.md",
+      "wiki/baselines/BL-20260626-01/需求溯源矩阵-RTM.md",
+      "wiki/baselines/BL-20260626-01/CCB审批记录.md",
+      "wiki/baselines/BL-20260626-01/baseline-metadata.json"
+    ],
+    "missing": [],
+    "allPresent": true
+  },
+  "namingConvention": {
+    "pattern": "raw/notes/{涉众角色}-{YYYYMMDD-HHMM}-{类型}.md",
+    "regex": "^([\\p{Script=Han}A-Za-z][\\p{Script=Han}A-Za-z0-9]*)-(\\d{8}-\\d{4})-([\\p{Script=Han}A-Za-z][\\p{Script=Han}A-Za-z0-9-]*)\\.md$",
+    "totalChecked": 68,
+    "violations": 0,
+    "violationDetails": []
+  },
+  "summary": {
+    "totalFiles": 68,
+    "totalLines": 6592,
+    "totalWords": 13630,
+    "byLayer": {
+      "layer1": {
+        "fileCount": 29,
+        "totalLines": 3823,
+        "totalWords": 6988
+      },
+      "layer2": {
+        "fileCount": 25,
+        "totalLines": 1604,
+        "totalWords": 3743
+      },
+      "layer3": {
+        "fileCount": 13,
+        "totalLines": 1148,
+        "totalWords": 2887
+      },
+      "layer4": {
+        "fileCount": 1,
+        "totalLines": 17,
+        "totalWords": 12
+      }
+    }
+  },
+  "fileIndex": [
+    {
+      "filePath": "raw/notes/教务老师-20260624-1030-对话记录.md",
+      "layer": 1,
+      "lineCount": 19,
+      "wordCount": 10
+    },
+    {
+      "filePath": "raw/notes/教务老师-20260624-1030-需求记录.md",
+      "layer": 1,
+      "lineCount": 34,
+      "wordCount": 93
+    },
+    {
+      "filePath": "raw/notes/教务老师-20260628-1403-对话记录.md",
+      "layer": 1,
+      "lineCount": 347,
+      "wordCount": 427
+    },
+    {
+      "filePath": "raw/notes/教务老师-20260628-1403-需求记录.md",
+      "layer": 1,
+      "lineCount": 38,
+      "wordCount": 299
+    },
+    {
+      "filePath": "raw/notes/教务老师-20260628-1416-对话记录.md",
+      "layer": 1,
+      "lineCount": 457,
+      "wordCount": 499
+    },
+    {
+      "filePath": "raw/notes/教务老师-20260628-1416-需求记录.md",
+      "layer": 1,
+      "lineCount": 39,
+      "wordCount": 255
+    },
+    {
+      "filePath": "raw/notes/校长-20260624-1130-对话记录.md",
+      "layer": 1,
+      "lineCount": 19,
+      "wordCount": 10
+    },
+    {
+      "filePath": "raw/notes/校长-20260624-1130-需求记录.md",
+      "layer": 1,
+      "lineCount": 34,
+      "wordCount": 93
+    },
+    {
+      "filePath": "raw/notes/校长-20260628-1407-对话记录.md",
+      "layer": 1,
+      "lineCount": 281,
+      "wordCount": 277
+    },
+    {
+      "filePath": "raw/notes/校长-20260628-1407-需求记录.md",
+      "layer": 1,
+      "lineCount": 38,
+      "wordCount": 255
+    },
+    {
+      "filePath": "raw/notes/系统管理员-20260624-1430-对话记录.md",
+      "layer": 1,
+      "lineCount": 19,
+      "wordCount": 10
+    },
+    {
+      "filePath": "raw/notes/系统管理员-20260624-1430-需求记录.md",
+      "layer": 1,
+      "lineCount": 34,
+      "wordCount": 93
+    },
+    {
+      "filePath": "raw/notes/系统管理员-20260628-1409-对话记录.md",
+      "layer": 1,
+      "lineCount": 460,
+      "wordCount": 823
+    },
+    {
+      "filePath": "raw/notes/系统管理员-20260628-1409-需求记录.md",
+      "layer": 1,
+      "lineCount": 39,
+      "wordCount": 393
+    },
+    {
+      "filePath": "raw/notes/系统管理员-20260628-1419-对话记录.md",
+      "layer": 1,
+      "lineCount": 532,
+      "wordCount": 746
+    },
+    {
+      "filePath": "raw/notes/系统管理员-20260628-1419-需求记录.md",
+      "layer": 1,
+      "lineCount": 40,
+      "wordCount": 337
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260624-0930-对话记录.md",
+      "layer": 1,
+      "lineCount": 19,
+      "wordCount": 10
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260624-0930-需求记录.md",
+      "layer": 1,
+      "lineCount": 34,
+      "wordCount": 93
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260626-1713-前端对话记录.md",
+      "layer": 1,
+      "lineCount": 10,
+      "wordCount": 6
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260626-1722-前端对话记录.md",
+      "layer": 1,
+      "lineCount": 14,
+      "wordCount": 8
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260626-1724-前端对话记录.md",
+      "layer": 1,
+      "lineCount": 22,
+      "wordCount": 12
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260628-1401-对话记录.md",
+      "layer": 1,
+      "lineCount": 319,
+      "wordCount": 275
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260628-1401-需求记录.md",
+      "layer": 1,
+      "lineCount": 38,
+      "wordCount": 211
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260628-1413-对话记录.md",
+      "layer": 1,
+      "lineCount": 452,
+      "wordCount": 470
+    },
+    {
+      "filePath": "raw/notes/课程顾问-20260628-1413-需求记录.md",
+      "layer": 1,
+      "lineCount": 39,
+      "wordCount": 271
+    },
+    {
+      "filePath": "raw/notes/财务人员-20260624-1330-对话记录.md",
+      "layer": 1,
+      "lineCount": 19,
+      "wordCount": 10
+    },
+    {
+      "filePath": "raw/notes/财务人员-20260624-1330-需求记录.md",
+      "layer": 1,
+      "lineCount": 34,
+      "wordCount": 93
+    },
+    {
+      "filePath": "raw/notes/财务人员-20260628-1405-对话记录.md",
+      "layer": 1,
+      "lineCount": 355,
+      "wordCount": 530
+    },
+    {
+      "filePath": "raw/notes/财务人员-20260628-1405-需求记录.md",
+      "layer": 1,
+      "lineCount": 38,
+      "wordCount": 379
+    },
+    {
+      "filePath": "wiki/summaries/A1-A6全流程运行报告.md",
+      "layer": 2,
+      "lineCount": 38,
+      "wordCount": 106
+    },
+    {
+      "filePath": "wiki/summaries/CCB审批记录.md",
+      "layer": 2,
+      "lineCount": 15,
+      "wordCount": 10
+    },
+    {
+      "filePath": "wiki/summaries/SRS-初稿.md",
+      "layer": 2,
+      "lineCount": 466,
+      "wordCount": 824
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/A2_requirements_analysis_agent.yaml",
+      "layer": 2,
+      "lineCount": 19,
+      "wordCount": 27
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/A3_modeling_agent.yaml",
+      "layer": 2,
+      "lineCount": 17,
+      "wordCount": 25
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/A4_srs_document_agent.yaml",
+      "layer": 2,
+      "lineCount": 17,
+      "wordCount": 29
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/A5_validation_agent.yaml",
+      "layer": 2,
+      "lineCount": 17,
+      "wordCount": 25
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/A6_baseline_agent.yaml",
+      "layer": 2,
+      "lineCount": 17,
+      "wordCount": 25
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/academic_teacher_agent.yaml",
+      "layer": 2,
+      "lineCount": 32,
+      "wordCount": 47
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/course_consultant_agent.yaml",
+      "layer": 2,
+      "lineCount": 34,
+      "wordCount": 49
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/finance_staff_agent.yaml",
+      "layer": 2,
+      "lineCount": 32,
+      "wordCount": 47
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/principal_agent.yaml",
+      "layer": 2,
+      "lineCount": 34,
+      "wordCount": 51
+    },
+    {
+      "filePath": "wiki/summaries/agent-configs/system_admin_agent.yaml",
+      "layer": 2,
+      "lineCount": 32,
+      "wordCount": 47
+    },
+    {
+      "filePath": "wiki/summaries/全流程测试步骤文档.md",
+      "layer": 2,
+      "lineCount": 366,
+      "wordCount": 122
+    },
+    {
+      "filePath": "wiki/summaries/后端API与n8n运行说明.md",
+      "layer": 2,
+      "lineCount": 112,
+      "wordCount": 77
+    },
+    {
+      "filePath": "wiki/summaries/回退记录.md",
+      "layer": 2,
+      "lineCount": 11,
+      "wordCount": 60
+    },
+    {
+      "filePath": "wiki/summaries/期中答辩漏洞检查报告.md",
+      "layer": 2,
+      "lineCount": 54,
+      "wordCount": 167
+    },
+    {
+      "filePath": "wiki/summaries/核心活动图-报名缴费.puml",
+      "layer": 2,
+      "lineCount": 17,
+      "wordCount": 20
+    },
+    {
+      "filePath": "wiki/summaries/核心活动图-消课退费.puml",
+      "layer": 2,
+      "lineCount": 21,
+      "wordCount": 23
+    },
+    {
+      "filePath": "wiki/summaries/核心活动图-财务报表.puml",
+      "layer": 2,
+      "lineCount": 15,
+      "wordCount": 18
+    },
+    {
+      "filePath": "wiki/summaries/流程图完成度核验清单.md",
+      "layer": 2,
+      "lineCount": 57,
+      "wordCount": 176
+    },
+    {
+      "filePath": "wiki/summaries/用例图.puml",
+      "layer": 2,
+      "lineCount": 82,
+      "wordCount": 263
+    },
+    {
+      "filePath": "wiki/summaries/需求分类清单.md",
+      "layer": 2,
+      "lineCount": 68,
+      "wordCount": 1419
+    },
+    {
+      "filePath": "wiki/summaries/需求问题清单.md",
+      "layer": 2,
+      "lineCount": 14,
+      "wordCount": 72
+    },
+    {
+      "filePath": "wiki/summaries/需求验证报告.md",
+      "layer": 2,
+      "lineCount": 17,
+      "wordCount": 14
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/CCB审批记录.md",
+      "layer": 3,
+      "lineCount": 15,
+      "wordCount": 10
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/SRS-正式版.md",
+      "layer": 3,
+      "lineCount": 466,
+      "wordCount": 824
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/baseline-metadata.json",
+      "layer": 3,
+      "lineCount": 16,
+      "wordCount": 23
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/compile-report.json",
+      "layer": 3,
+      "lineCount": 386,
+      "wordCount": 638
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/回退记录.md",
+      "layer": 3,
+      "lineCount": 6,
+      "wordCount": 3
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/核心活动图-报名缴费.puml",
+      "layer": 3,
+      "lineCount": 17,
+      "wordCount": 20
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/核心活动图-消课退费.puml",
+      "layer": 3,
+      "lineCount": 21,
+      "wordCount": 23
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/核心活动图-财务报表.puml",
+      "layer": 3,
+      "lineCount": 15,
+      "wordCount": 18
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/用例图.puml",
+      "layer": 3,
+      "lineCount": 82,
+      "wordCount": 263
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/需求分类清单.md",
+      "layer": 3,
+      "lineCount": 59,
+      "wordCount": 402
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/需求溯源矩阵-RTM.md",
+      "layer": 3,
+      "lineCount": 39,
+      "wordCount": 644
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/需求问题清单.md",
+      "layer": 3,
+      "lineCount": 9,
+      "wordCount": 5
+    },
+    {
+      "filePath": "wiki/baselines/BL-20260626-01/需求验证报告.md",
+      "layer": 3,
+      "lineCount": 17,
+      "wordCount": 14
+    },
+    {
+      "filePath": "archive/归档说明.md",
+      "layer": 4,
+      "lineCount": 17,
+      "wordCount": 12
+    }
+  ]
+}

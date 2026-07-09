@@ -1,0 +1,49 @@
+{
+  "environment": {
+    "REQUIREMENTS_API_BASE_URL": "http://localhost:3000/api/v1",
+    "REQ_API_TOKEN": "LOCAL_DEV_NO_TOKEN_REQUIRED"
+  },
+  "headers": {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer ${REQ_API_TOKEN}",
+    "X-Project-Id": "${project_id}"
+  },
+  "endpoints": {
+    "a1_stakeholder": {
+      "method": "POST",
+      "path": "/requirements/stakeholder/run",
+      "request_fields": ["project_id", "project_name", "stakeholders", "mode"],
+      "response_fields": ["project_id", "all_complete", "stakeholder_results", "artifact_paths"]
+    },
+    "a2_quality_analysis": {
+      "method": "POST",
+      "path": "/requirements/quality-analysis",
+      "request_fields": ["project_id", "project_name", "stakeholder_requirements", "analysis_dimensions"],
+      "response_fields": ["issues_found", "issue_list", "analyzed_requirements", "artifact_paths"]
+    },
+    "a3_uml_modeling": {
+      "method": "POST",
+      "path": "/requirements/uml-modeling",
+      "request_fields": ["project_id", "project_name", "requirements", "diagram_types"],
+      "response_fields": ["use_case_diagram", "activity_diagrams", "artifact_paths"]
+    },
+    "a4_srs_generation": {
+      "method": "POST",
+      "path": "/requirements/srs-generation",
+      "request_fields": ["project_id", "project_name", "requirements", "uml_artifacts", "standard"],
+      "response_fields": ["srs_draft", "requirement_count", "artifact_paths"]
+    },
+    "a5_validation": {
+      "method": "POST",
+      "path": "/requirements/validation",
+      "request_fields": ["project_id", "srs_draft", "raw_notes", "conversation_records", "project_documents"],
+      "response_fields": ["validation_passed", "validation_report", "artifact_paths"]
+    },
+    "a6_baseline": {
+      "method": "POST",
+      "path": "/requirements/baseline",
+      "request_fields": ["project_id", "srs_final", "requirements", "uml_artifacts", "approval_id"],
+      "response_fields": ["baseline_id", "rtm", "baseline_metadata", "artifact_paths"]
+    }
+  }
+}
