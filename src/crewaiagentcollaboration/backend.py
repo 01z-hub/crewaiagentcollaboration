@@ -27,7 +27,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlparse
 from urllib.request import Request, urlopen
 
-from crewaiagentcollaboration import midterm_flow
+from crewaiagentcollaboration import change_request_flow, midterm_flow
 
 
 HOST = "127.0.0.1"
@@ -1166,7 +1166,203 @@ class WorkflowService:
             }
 
 
+class ChangeRequestService:
+    """HTTP facade for the CR02 change-request workflow.
+
+    The service deliberately rebuilds its ChangeContext on every start call so
+    the frontend button always reads the current CR02 markdown and current
+    baseline files from disk.
+    """
+
+    def __init__(self) -> None:
+        self.lock = threading.RLock()
+        self.ctx: change_request_flow.ChangeContext | None = None
+        self.review: dict[str, Any] = {"status": "idle"}
+
+    def start(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self.lock:
+            n8n_result = self._trigger_n8n(payload)
+            cr_path = Path(
+                payload.get("cr_path")
+                or os.environ.get("CR02_DOCUMENT_PATH")
+                or change_request_flow.DEFAULT_CR_PATH
+            )
+            ctx, _cr_text = change_request_flow.prepare_change_workflow(cr_path)
+            self.ctx = ctx
+            self.review = {
+                "status": "waiting",
+                "reviewed_at": None,
+                "reviewer": None,
+                "comment": "",
+            }
+            return self.status(event="waiting_for_review", n8n_result=n8n_result)
+
+    def status(self, event: str = "status", n8n_result: dict[str, Any] | None = None) -> dict[str, Any]:
+        ctx = self.ctx
+        if ctx is None:
+            return {
+                "ok": True,
+                "event": event,
+                "started": False,
+                "review": self.review,
+                "message": "CR02需求变更流程尚未启动。点击开始后会重新读取CR02文档。",
+            }
+        review_status = self.review.get("status")
+        return {
+            "ok": True,
+            "event": event,
+            "started": True,
+            "project_id": change_request_flow.PROJECT_ID,
+            "project_name": change_request_flow.PROJECT_NAME,
+            "cr_document_id": ctx.cr_document_id,
+            "cr_path": str(ctx.cr_path),
+            "old_baseline_id": ctx.old_baseline_id,
+            "new_baseline_id": ctx.new_baseline_id,
+            "old_srs_path": str(ctx.old_srs_path) if ctx.old_srs_path else "",
+            "old_srs_characters": len(ctx.old_srs_text),
+            "stats": {
+                "change_count": len(ctx.change_requests),
+                "added": len(ctx.added_ids),
+                "modified": len(ctx.modified_ids),
+                "unchanged": len(ctx.new_requirements) - len(ctx.added_ids) - len(ctx.modified_ids),
+            },
+            "review": self.review,
+            "events": ctx.events[-20:],
+            "artifacts": self._artifact_list(ctx.output_dir),
+            "baseline_artifacts": (
+                self._artifact_list(ctx.baseline_dir)
+                if review_status == "approved" and ctx.baseline_dir.exists()
+                else []
+            ),
+            "n8n": n8n_result,
+        }
+
+    def review_decision(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self.lock:
+            if self.ctx is None:
+                raise ValueError("请先点击开始，完成CR02变更分析后再进行CCB审核。")
+            decision = str(payload.get("decision") or "").strip().lower()
+            reviewer = str(payload.get("reviewer") or "CCB人工审核").strip()
+            comment = str(payload.get("comment") or "").strip()
+            reviewed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            if decision in {"approve", "approved", "pass", "通过", "确认"}:
+                self.ctx.log(f"阶段三：CCB审核通过，审核人：{reviewer}。")
+                change_request_flow.finalize_baseline(
+                    self.ctx,
+                    reviewer=reviewer,
+                    comment=comment or "审核通过，进入新基线创立阶段。",
+                )
+                self.ctx.log("阶段四：A6已生成变更RTM、正式SRS和新基线版本。")
+                status = "approved"
+                message = "CCB审核通过，A6已创立新需求基线。"
+            elif decision in {"reject", "rejected", "deny", "否决", "不通过"}:
+                self.ctx.log(f"阶段三：CCB审核不通过，流程结束，审核人：{reviewer}。")
+                status = "rejected"
+                message = "CCB审核不通过，所有变更请求关闭，未创立新基线。"
+            elif decision in {"return", "returned", "revise", "退回", "退回修改"}:
+                self.ctx.log(f"阶段三：CCB退回修改，返回变更需求获取阶段，审核人：{reviewer}。")
+                status = "returned"
+                message = "CCB退回修改，请修订CR02文档后重新点击开始。"
+            else:
+                raise ValueError("decision必须为approve、reject或return。")
+
+            self.review = {
+                "status": status,
+                "reviewed_at": reviewed_at,
+                "reviewer": reviewer,
+                "comment": comment,
+            }
+            change_request_flow.write_text(
+                self.ctx.output_dir / "11-CCB人工审核记录.md",
+                self._render_review_record(message),
+            )
+            change_request_flow.write_text(
+                self.ctx.output_dir / "00-CR02需求变更流程运行记录.md",
+                change_request_flow.render_run_record(self.ctx),
+            )
+            result = self.status(event=f"review_{status}")
+            result["message"] = message
+            return result
+
+    def read_artifact(self, artifact_path: str) -> dict[str, Any]:
+        if self.ctx is None:
+            raise FileNotFoundError("CR02流程尚未启动")
+        if not artifact_path:
+            raise ValueError("缺少产物路径")
+        candidate = Path(artifact_path)
+        if not candidate.is_absolute():
+            candidate = (self.ctx.output_dir / artifact_path).resolve()
+        else:
+            candidate = candidate.resolve()
+        roots = [self.ctx.output_dir.resolve(), self.ctx.baseline_dir.resolve()]
+        if not any(candidate == root or root in candidate.parents for root in roots):
+            raise ValueError("非法产物路径")
+        if not candidate.is_file():
+            raise FileNotFoundError(f"产物不存在：{artifact_path}")
+        return {
+            "ok": True,
+            "name": candidate.name,
+            "path": str(candidate),
+            "content": candidate.read_text(encoding="utf-8"),
+        }
+
+    def _trigger_n8n(self, payload: dict[str, Any]) -> dict[str, Any]:
+        webhook_url = str(payload.get("n8n_webhook_url") or os.environ.get("N8N_CR02_WEBHOOK_URL") or "").strip()
+        if not webhook_url:
+            return {
+                "triggered": False,
+                "mode": "local-change_request_flow",
+                "message": "未配置N8N_CR02_WEBHOOK_URL，本次由后端直接运行change_request_flow.py逻辑。",
+            }
+        data = json.dumps(
+            {
+                "project_id": change_request_flow.PROJECT_ID,
+                "change_id": "CR02",
+                "cr_path": str(payload.get("cr_path") or os.environ.get("CR02_DOCUMENT_PATH") or change_request_flow.DEFAULT_CR_PATH),
+            },
+            ensure_ascii=False,
+        ).encode("utf-8")
+        request = Request(webhook_url, data=data, headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urlopen(request, timeout=90) as response:
+                body = response.read().decode("utf-8", errors="replace")
+            return {"triggered": True, "mode": "n8n", "response": body[:1000]}
+        except Exception as exc:
+            return {"triggered": False, "mode": "local-change_request_flow", "error": str(exc)}
+
+    @staticmethod
+    def _artifact_list(directory: Path) -> list[dict[str, str]]:
+        if not directory.exists():
+            return []
+        artifacts = []
+        for path in sorted(directory.iterdir()):
+            if path.is_file() and path.suffix in {".md", ".json", ".puml"}:
+                artifacts.append(
+                    {
+                        "name": path.name,
+                        "path": str(path),
+                        "updated_at": datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
+                    }
+                )
+        return artifacts
+
+    def _render_review_record(self, message: str) -> str:
+        return "\n".join(
+            [
+                "# CCB人工审核记录",
+                "",
+                f"> 审核状态：{self.review.get('status')}",
+                f"> 审核人：{self.review.get('reviewer')}",
+                f"> 审核时间：{self.review.get('reviewed_at')}",
+                f"> 审核意见：{self.review.get('comment') or '无'}",
+                "",
+                message,
+            ]
+        )
+
+
 SERVICE = WorkflowService()
+CHANGE_SERVICE = ChangeRequestService()
 
 
 class BackendHandler(BaseHTTPRequestHandler):
@@ -1196,6 +1392,18 @@ class BackendHandler(BaseHTTPRequestHandler):
             return
         if parsed.path == f"{API_PREFIX}/workflow/overview":
             self._json(SERVICE.workflow_overview())
+            return
+        if parsed.path == f"{API_PREFIX}/change-requests/cr02/status":
+            self._json(CHANGE_SERVICE.status())
+            return
+        if parsed.path == f"{API_PREFIX}/change-requests/cr02/artifact":
+            try:
+                query = self._query(parsed.query)
+                self._json(CHANGE_SERVICE.read_artifact(query.get("path", "")))
+            except FileNotFoundError as exc:
+                self._json({"ok": False, "error": str(exc)}, HTTPStatus.NOT_FOUND)
+            except Exception as exc:
+                self._json({"ok": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
             return
         if parsed.path == f"{API_PREFIX}/interview/feedback":
             try:
@@ -1240,6 +1448,8 @@ class BackendHandler(BaseHTTPRequestHandler):
             f"{API_PREFIX}/requirements/srs-generation": SERVICE.a4_srs_generation,
             f"{API_PREFIX}/requirements/validation": SERVICE.a5_validation,
             f"{API_PREFIX}/requirements/baseline": SERVICE.a6_baseline,
+            f"{API_PREFIX}/change-requests/cr02/start": CHANGE_SERVICE.start,
+            f"{API_PREFIX}/change-requests/cr02/review": CHANGE_SERVICE.review_decision,
             f"{API_PREFIX}/notifications/send": SERVICE.notify,
         }
         handler = routes.get(parsed.path)

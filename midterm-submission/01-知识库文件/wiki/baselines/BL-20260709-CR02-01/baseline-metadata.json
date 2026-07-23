@@ -1,0 +1,39 @@
+{
+  "project": "教育培训机构教务收费管理系统",
+  "project_id": "EDU-AMS-2026",
+  "cr_document_id": "CR-EDU-2026-001",
+  "old_baseline_id": "BL-20260626-01",
+  "new_baseline_id": "BL-20260709-CR02-01",
+  "created_at": "2026-07-09 17:55:37",
+  "status": "baselined-after-change",
+  "approved_by": "api-test",
+  "approval_comment": "验证通过分支",
+  "old_srs_path": "/Users/zyb/Documents/crewAIProject/crewaiagentcollaboration/midterm-submission/06-SRS文档/SRS-需求规格说明书-终稿.md",
+  "old_srs_characters": 27470,
+  "added_requirements": [
+    "REQ-ACA-007",
+    "REQ-ACA-008",
+    "REQ-FIN-010",
+    "REQ-FIN-011",
+    "REQ-RPT-007",
+    "REQ-STU-004",
+    "REQ-STU-005",
+    "REQ-SYS-007"
+  ],
+  "modified_requirements": [
+    "REQ-ACA-002",
+    "REQ-ACA-006",
+    "REQ-FIN-008",
+    "REQ-RPT-001",
+    "REQ-SYS-002"
+  ],
+  "unchanged_count": 25,
+  "artifacts": [
+    "SRS-正式版-v2.1.md",
+    "需求差异文档.md",
+    "需求溯源矩阵-RTM-变更版.md",
+    "CIA-变更影响分析报告.md",
+    "CRR-变更回归校验报告.md",
+    "ADR-005-需求变更决策记录.md"
+  ]
+}

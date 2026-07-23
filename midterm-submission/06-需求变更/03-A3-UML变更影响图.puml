@@ -1,0 +1,33 @@
+@startuml
+title CR02变更影响UML活动图（A3项目建模智能体）
+skinparam backgroundColor #FFFFFF
+skinparam activity {
+  BackgroundColor #F4F0FF
+  BorderColor #8B6FE8
+  FontColor #30323A
+}
+start
+:读取CR02变更需求文档;
+:A2校验变更需求有效性;
+:识别受影响业务域;
+:CR-EDU-001\n多校区统一管理平台（重大变更）;
+:影响模块\n学员管理、收费管理、教务联动、财务报表、系统管理;
+:CR-EDU-002\n智能排课算法优化（轻微变更）;
+:影响模块\n学员管理、教务联动;
+:CR-EDU-003\n电子发票对接（轻微变更）;
+:影响模块\n学员管理、收费管理、通知服务;
+:CR-EDU-004\n学员课时预警与续费提醒（轻微变更）;
+:影响模块\n学员管理、收费管理、教务联动、财务报表、系统管理、通知服务;
+:A4生成变更版SRS初稿;
+:A6读取历史基线完整SRS;
+:新旧需求比对;
+:生成需求差异文档;
+if (CCB审核结果?) then (通过)
+  :生成变更溯源矩阵;
+  :确定新版正式SRS;
+  :创建新基线版本;
+else (退回/不通过)
+  :返回修改或关闭变更请求;
+endif
+stop
+@enduml
